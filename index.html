@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Referral Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --surface3: #22222e;
+    --border: rgba(120,120,200,0.12);
+    --border2: rgba(120,120,200,0.22);
+    --accent: #4f6ef7;
+    --accent2: #7c3aed;
+    --gold: #f5a623;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e8e8f0;
+    --text2: #9090b0;
+    --text3: #5a5a7a;
+    --font-display: 'Rajdhani', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: 56px 1fr;
+  }
+
+  /* HEADER */
+  header {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+  .header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .stat-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-pill b { color: var(--text); }
+
+  /* SIDEBAR */
+  nav {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-section {
+    padding: 12px 16px 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+    font-size: 13px;
+    border-left: 2px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active {
+    background: var(--surface2);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+
+  /* MAIN */
+  main {
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .page { display: none; flex-direction: column; gap: 20px; }
+  .page.active { display: flex; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .page-sub { color: var(--text2); font-size: 12px; margin-top: 2px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 13px;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--surface3); border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 500;
+  }
+  .btn-primary:hover { background: #3d5ce0; border-color: #3d5ce0; color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn-danger:hover { border-color: var(--red); color: var(--red); }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 11px; color: var(--text2); letter-spacing: 0.5px; text-transform: uppercase; font-family: var(--font-mono); }
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  textarea { resize: vertical; min-height: 60px; }
+  .form-row { display: flex; gap: 8px; align-items: flex-end; }
+
+  /* STATUS BADGES */
+  .badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-active { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-pending { background: rgba(245,166,35,0.15); color: var(--gold); }
+  .badge-inactive { background: rgba(90,90,122,0.2); color: var(--text3); }
+  .badge-main { background: rgba(79,110,247,0.2); color: var(--accent); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    font-size: 13px;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .mono { font-family: var(--font-mono); font-size: 12px; color: var(--text2); }
+
+  /* REFERRAL CHAIN */
+  #chain-canvas { width: 100%; overflow-x: auto; }
+  .chain-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 0;
+    min-width: 500px;
+  }
+  .chain-node {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+  .chain-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    min-width: 200px;
+    position: relative;
+  }
+  .chain-box.is-main {
+    border-color: var(--accent);
+    background: rgba(79,110,247,0.08);
+  }
+  .chain-handle { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+  .chain-email { font-family: var(--font-mono); font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .chain-arrow {
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .chain-reward {
+    background: rgba(245,166,35,0.12);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--gold);
+    font-family: var(--font-mono);
+    margin-top: 4px;
+    display: inline-block;
+  }
+  .chain-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 8px 0 8px 40px;
+    position: relative;
+  }
+
+  /* SHIPS */
+  .ship-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .ship-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+  }
+  .ship-name { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+  .ship-meta { font-size: 11px; color: var(--text2); margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .ship-account { font-family: var(--font-mono); font-size: 11px; color: var(--text3); margin-top: 6px; }
+  .ship-status { position: absolute; top: 10px; right: 10px; }
+
+  /* EMAIL GENERATOR */
+  .alias-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .alias-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .alias-email { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+  .alias-used { color: var(--text3) !important; text-decoration: line-through; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 24px;
+    width: 520px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-close { cursor: pointer; color: var(--text3); font-size: 20px; line-height: 1; }
+  .modal-close:hover { color: var(--text); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+  /* SUMMARY CARDS */
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .summary-label { font-size: 11px; color: var(--text3); text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 1px; }
+  .summary-value { font-family: var(--font-display); font-size: 28px; font-weight: 700; margin-top: 4px; }
+  .summary-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* SHIPS MODAL EXPAND */
+  .acc-ships-list { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .ship-pill {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text2);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text3);
+    font-size: 13px;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+  .flex { display: flex; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .ml-auto { margin-left: auto; }
+  .items-center { align-items: center; }
+  .mt-12 { margin-top: 12px; }
+  .full-width { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SC<span>///</span>TRACK</div>
+  <div class="stat-pill">Accounts: <b id="hdr-accounts">0</b></div>
+  <div class="stat-pill">Referrals sent: <b id="hdr-referrals">0</b></div>
+  <div class="stat-pill">Ships tracked: <b id="hdr-ships">0</b></div>
+  <div class="header-actions">
+    <button class="btn btn-sm" onclick="exportData()">⬇ Export</button>
+    <label class="btn btn-sm" style="cursor:pointer">⬆ Import<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="showPage('dashboard')">
+    <span class="nav-icon">◈</span> Dashboard
+  </div>
+  <div class="nav-section">Accounts</div>
+  <div class="nav-item" onclick="showPage('accounts')">
+    <span class="nav-icon">◉</span> All Accounts
+  </div>
+  <div class="nav-item" onclick="showPage('referrals')">
+    <span class="nav-icon">◎</span> Referral Chain
+  </div>
+  <div class="nav-section">Assets</div>
+  <div class="nav-item" onclick="showPage('ships')">
+    <span class="nav-icon">◈</span> Ships & Upgrades
+  </div>
+  <div class="nav-section">Tools</div>
+  <div class="nav-item" onclick="showPage('email')">
+    <span class="nav-icon">◇</span> Email Generator
+  </div>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Mission Control</div>
+        <div class="page-sub">Overview of your Star Citizen referral operation</div>
+      </div>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Total Accounts</div>
+        <div class="summary-value" id="d-accounts">0</div>
+        <div class="summary-sub">incl. main account</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Referrals Sent</div>
+        <div class="summary-value" style="color:var(--accent)" id="d-refs">0</div>
+        <div class="summary-sub">from main account</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Ships Tracked</div>
+        <div class="summary-value" style="color:var(--gold)" id="d-ships">0</div>
+        <div class="summary-sub">across all accounts</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Active Alts</div>
+        <div class="summary-value" style="color:var(--green)" id="d-active">0</div>
+        <div class="summary-sub">status: active</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title">◉ Recent Accounts</div>
+        <div id="d-recent-accounts"><div class="empty-state"><div class="empty-icon">◈</div>No accounts yet</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">◈ Recent Ships</div>
+        <div id="d-recent-ships"><div class="empty-state"><div class="empty-icon">◈</div>No ships yet</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">◎ Quick Actions</div>
+      <div class="flex gap-8">
+        <button class="btn" onclick="showPage('accounts');openAccountModal()">＋ New Account</button>
+        <button class="btn" onclick="showPage('ships');openShipModal()">＋ Log Ship</button>
+        <button class="btn" onclick="showPage('email')">⚡ Generate Email</button>
+        <button class="btn" onclick="showPage('referrals')">◎ View Chain</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div class="page" id="page-accounts">
+    <div class="page-header">
+      <div>
+        <div class="page-title">All Accounts</div>
+        <div class="page-sub">Manage your SC accounts and referral links</div>
+      </div>
+      <button class="btn btn-primary" onclick="openAccountModal()">＋ Add Account</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Handle</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Referred By</th>
+              <th>Referral Code</th>
+              <th>Status</th>
+              <th>Ships</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="accounts-tbody">
+            <tr><td colspan="9" class="empty-state"><div class="empty-icon">◉</div>No accounts yet — add your main account first</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- REFERRAL CHAIN -->
+  <div class="page" id="page-referrals">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Referral Chain</div>
+        <div class="page-sub">Visual map of your referral structure</div>
+      </div>
+    </div>
+    <div class="card">
+      <div id="chain-canvas">
+        <div class="empty-state"><div class="empty-icon">◎</div>Add accounts to see the referral chain</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">◉ Referral Rewards Tracker</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Main Account</th><th>Referred Account</th><th>Reward</th><th>Status</th></tr></thead>
+          <tbody id="rewards-tbody"><tr><td colspan="4" class="empty-state">No referrals tracked yet</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHIPS -->
+  <div class="page" id="page-ships">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Ships & Upgrades</div>
+        <div class="page-sub">Track what's on which account</div>
+      </div>
+      <div class="flex gap-8">
+        <select id="ship-filter" onchange="renderShips()" style="width:180px">
+          <option value="">All accounts</option>
+        </select>
+        <button class="btn btn-primary" onclick="openShipModal()">＋ Add Ship</button>
+      </div>
+    </div>
+    <div id="ship-grid-container">
+      <div class="empty-state"><div class="empty-icon">◈</div>No ships logged yet</div>
+    </div>
+  </div>
+
+  <!-- EMAIL GENERATOR -->
+  <div class="page" id="page-email">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Email Generator</div>
+        <div class="page-sub">Generate Gmail+ aliases or temp email addresses for new SC accounts</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title">⚡ Gmail + Alias Generator</div>
+        <p style="color:var(--text2);font-size:12px;margin-bottom:12px">Gmail ignores everything after + in the address. Use these as unique emails for new SC accounts — they all deliver to your inbox.</p>
+        <div class="form-group">
+          <label>Your base Gmail address</label>
+          <input type="email" id="base-email" placeholder="yourname@gmail.com" oninput="generateAliases()">
+        </div>
+        <div class="form-group mt-12">
+          <label>Prefix style</label>
+          <select id="alias-style" onchange="generateAliases()">
+            <option value="sc">sc1, sc2, sc3...</option>
+            <option value="alt">alt1, alt2...</option>
+            <option value="acc">acc1, acc2...</option>
+            <option value="ref">ref1, ref2...</option>
+            <option value="custom">custom prefix</option>
+          </select>
+        </div>
+        <div id="custom-prefix-wrap" class="form-group mt-12" style="display:none">
+          <label>Custom prefix</label>
+          <input type="text" id="custom-prefix" placeholder="e.g. star" oninput="generateAliases()">
+        </div>
+        <div class="form-group mt-12">
+          <label>How many to generate</label>
+          <input type="number" id="alias-count" value="10" min="1" max="30" oninput="generateAliases()">
+        </div>
+        <div id="alias-list" class="alias-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">◉ Used Aliases</div>
+        <p style="color:var(--text2);font-size:12px;margin-bottom:12px">Aliases that are already assigned to an account in your tracker.</p>
+        <div id="used-aliases-list">
+          <div class="empty-state">No aliases used yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD ACCOUNT MODAL -->
+<div class="modal-overlay" id="account-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="acc-modal-title">Add Account</span>
+      <span class="modal-close" onclick="closeModal('account-modal')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>SC Handle / Username</label>
+        <input type="text" id="acc-handle" placeholder="StarPilot2947">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="acc-email" placeholder="you+sc1@gmail.com">
+      </div>
+      <div class="form-group">
+        <label>Account Role</label>
+        <select id="acc-role">
+          <option value="main">Main Account</option>
+          <option value="alt">Alt / Referral Account</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="acc-status">
+          <option value="active">Active</option>
+          <option value="pending">Pending (not created yet)</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Referred By (account handle)</label>
+        <select id="acc-referredby">
+          <option value="">— None / Self —</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Referral Code (this account's code)</label>
+        <input type="text" id="acc-refcode" placeholder="STAR-XXXX-XXXX">
+      </div>
+      <div class="form-group">
+        <label>Password hint (optional)</label>
+        <input type="text" id="acc-password" placeholder="hint only, not the real pw">
+      </div>
+      <div class="form-group">
+        <label>Date Created</label>
+        <input type="date" id="acc-date">
+      </div>
+      <div class="form-group full-width">
+        <label>Notes</label>
+        <textarea id="acc-notes" placeholder="e.g. bought Cutlass Black starter pack, pending referral reward..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('account-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAccount()">Save Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SHIP MODAL -->
+<div class="modal-overlay" id="ship-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Add Ship / Upgrade</span>
+      <span class="modal-close" onclick="closeModal('ship-modal')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Ship Name</label>
+        <input type="text" id="ship-name" placeholder="Cutlass Black">
+      </div>
+      <div class="form-group">
+        <label>Manufacturer</label>
+        <input type="text" id="ship-mfr" placeholder="Drake Interplanetary">
+      </div>
+      <div class="form-group">
+        <label>Account</label>
+        <select id="ship-account"></select>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="ship-type">
+          <option value="ship">Ship (standalone)</option>
+          <option value="upgrade">CCU / Upgrade</option>
+          <option value="package">Starter Package</option>
+          <option value="lti">LTI Token</option>
+          <option value="item">In-game Item</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="ship-status">
+          <option value="hangar">In Hangar</option>
+          <option value="gifted">Gifted Away</option>
+          <option value="melted">Melted</option>
+          <option value="warbond">Warbond</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cost (USD)</label>
+        <input type="number" id="ship-cost" placeholder="45" min="0">
+      </div>
+      <div class="form-group">
+        <label>Purchase Date</label>
+        <input type="date" id="ship-date">
+      </div>
+      <div class="form-group">
+        <label>LTI?</label>
+        <select id="ship-lti">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+      <div class="form-group full-width">
+        <label>Notes</label>
+        <textarea id="ship-notes" placeholder="e.g. bought during IAE, plan to CCU to Constellation..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('ship-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveShip()">Save Ship</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let data = { accounts: [], ships: [] };
+let editingAccountId = null;
+let editingShipId = null;
+
+function loadData() {
+  const saved = localStorage.getItem('sc-tracker-v1');
+  if (saved) data = JSON.parse(saved);
+  refreshAll();
+}
+
+function saveData() {
+  localStorage.setItem('sc-tracker-v1', JSON.stringify(data));
+  refreshAll();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sc-tracker-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  toast('Data exported!');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      data = JSON.parse(ev.target.result);
+      saveData();
+      toast('Data imported successfully!');
+    } catch { toast('Invalid file!'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function refreshAll() {
+  renderDashboard();
+  renderAccounts();
+  renderChain();
+  renderShips();
+  renderUsedAliases();
+  updateHeader();
+}
+
+function updateHeader() {
+  document.getElementById('hdr-accounts').textContent = data.accounts.length;
+  const mains = data.accounts.filter(a => a.role === 'main');
+  let refs = 0;
+  data.accounts.forEach(a => { if (a.referredBy) refs++; });
+  document.getElementById('hdr-referrals').textContent = refs;
+  document.getElementById('hdr-ships').textContent = data.ships.length;
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(id === 'referrals' ? 'referral' : id === 'email' ? 'email' : id)) n.classList.add('active');
+  });
+  if (id === 'email') generateAliases();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// --- ACCOUNTS ---
+function openAccountModal(id) {
+  editingAccountId = id || null;
+  const acc = id ? data.accounts.find(a => a.id === id) : null;
+  document.getElementById('acc-modal-title').textContent = acc ? 'Edit Account' : 'Add Account';
+  document.getElementById('acc-handle').value = acc ? acc.handle : '';
+  document.getElementById('acc-email').value = acc ? acc.email : '';
+  document.getElementById('acc-role').value = acc ? acc.role : 'alt';
+  document.getElementById('acc-status').value = acc ? acc.status : 'active';
+  document.getElementById('acc-refcode').value = acc ? acc.refCode : '';
+  document.getElementById('acc-password').value = acc ? acc.password : '';
+  document.getElementById('acc-date').value = acc ? acc.date : new Date().toISOString().slice(0,10);
+  document.getElementById('acc-notes').value = acc ? acc.notes : '';
+
+  const sel = document.getElementById('acc-referredby');
+  sel.innerHTML = '<option value="">— None / Self —</option>';
+  data.accounts.filter(a => a.id !== id).forEach(a => {
+    const o = document.createElement('option');
+    o.value = a.handle;
+    o.textContent = a.handle + (a.role === 'main' ? ' ★' : '');
+    if (acc && acc.referredBy === a.handle) o.selected = true;
+    sel.appendChild(o);
+  });
+
+  document.getElementById('account-modal').classList.add('open');
+}
+
+function saveAccount() {
+  const handle = document.getElementById('acc-handle').value.trim();
+  const email = document.getElementById('acc-email').value.trim();
+  if (!handle) { toast('Handle is required'); return; }
+
+  const acc = {
+    id: editingAccountId || Date.now().toString(),
+    handle,
+    email,
+    role: document.getElementById('acc-role').value,
+    status: document.getElementById('acc-status').value,
+    referredBy: document.getElementById('acc-referredby').value,
+    refCode: document.getElementById('acc-refcode').value.trim(),
+    password: document.getElementById('acc-password').value.trim(),
+    date: document.getElementById('acc-date').value,
+    notes: document.getElementById('acc-notes').value.trim(),
+  };
+
+  if (editingAccountId) {
+    const idx = data.accounts.findIndex(a => a.id === editingAccountId);
+    data.accounts[idx] = acc;
+  } else {
+    data.accounts.push(acc);
+  }
+  saveData();
+  closeModal('account-modal');
+  toast(editingAccountId ? 'Account updated!' : 'Account added!');
+}
+
+function deleteAccount(id) {
+  if (!confirm('Delete this account?')) return;
+  data.accounts = data.accounts.filter(a => a.id !== id);
+  data.ships = data.ships.filter(s => {
+    const acc = data.accounts.find(a => a.id === id);
+    return acc ? s.accountHandle !== acc.handle : true;
+  });
+  saveData();
+  toast('Account deleted');
+}
+
+function renderAccounts() {
+  const tbody = document.getElementById('accounts-tbody');
+  if (!data.accounts.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><div class="empty-icon">◉</div>No accounts — add your main account first</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.accounts.map(a => {
+    const ships = data.ships.filter(s => s.accountHandle === a.handle);
+    const badgeClass = a.role === 'main' ? 'badge-main' : a.status === 'active' ? 'badge-active' : a.status === 'pending' ? 'badge-pending' : 'badge-inactive';
+    const roleBadge = a.role === 'main' ? '<span class="badge badge-main">Main</span>' : '';
+    return `<tr>
+      <td><b style="font-family:var(--font-display);font-size:15px">${a.handle}</b> ${roleBadge}</td>
+      <td class="mono">${a.email || '—'}</td>
+      <td><span class="badge ${badgeClass}">${a.role}</span></td>
+      <td class="mono">${a.referredBy || '—'}</td>
+      <td class="mono">${a.refCode ? `<span style="color:var(--accent)">${a.refCode}</span>` : '—'}</td>
+      <td><span class="badge ${a.status === 'active' ? 'badge-active' : a.status === 'pending' ? 'badge-pending' : 'badge-inactive'}">${a.status}</span></td>
+      <td>${ships.length > 0 ? `<div class="acc-ships-list">${ships.slice(0,3).map(s => `<span class="ship-pill">${s.name}</span>`).join('')}${ships.length > 3 ? `<span class="ship-pill">+${ships.length-3}</span>` : ''}</div>` : '<span style="color:var(--text3)">—</span>'}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)">${a.notes || '—'}</td>
+      <td>
+        <div class="flex gap-8">
+          <button class="btn btn-sm" onclick="openAccountModal('${a.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAccount('${a.id}')">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// --- REFERRAL CHAIN ---
+function renderChain() {
+  const canvas = document.getElementById('chain-canvas');
+  const rewardsTbody = document.getElementById('rewards-tbody');
+
+  if (!data.accounts.length) {
+    canvas.innerHTML = '<div class="empty-state"><div class="empty-icon">◎</div>Add accounts to see the referral chain</div>';
+    rewardsTbody.innerHTML = '<tr><td colspan="4" class="empty-state">No referrals tracked yet</td></tr>';
+    return;
+  }
+
+  // Build tree
+  const mains = data.accounts.filter(a => a.role === 'main');
+  const alts = data.accounts.filter(a => a.role !== 'main');
+
+  let html = '<div class="chain-wrap">';
+
+  // Show each main account and who it referred
+  data.accounts.filter(a => a.role === 'main').forEach(main => {
+    html += `<div class="chain-node">
+      <div class="chain-box is-main">
+        <div class="chain-handle">★ ${main.handle}</div>
+        <div class="chain-email">${main.email || 'no email'}</div>
+        ${main.refCode ? `<span class="chain-reward">Code: ${main.refCode}</span>` : ''}
+      </div>
+    </div>`;
+
+    const referred = data.accounts.filter(a => a.referredBy === main.handle);
+    if (referred.length) {
+      html += '<div class="chain-group">';
+      referred.forEach(alt => {
+        html += `<div style="display:flex;align-items:flex-start;gap:0;flex-direction:column">
+          <div style="display:flex;align-items:center">
+            <div style="width:32px;height:2px;background:var(--accent);opacity:0.4"></div>
+            <span style="color:var(--accent);font-size:12px">▶</span>
+          </div>
+          <div style="padding-left:42px">
+            <div class="chain-box">
+              <div class="chain-handle">${alt.handle}</div>
+              <div class="chain-email">${alt.email || 'no email'}</div>
+              <span class="badge ${alt.status === 'active' ? 'badge-active' : alt.status === 'pending' ? 'badge-pending' : 'badge-inactive'}" style="margin-top:4px">${alt.status}</span>
+            </div>
+          </div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+  });
+
+  // Unlinked alts
+  const unlinked = data.accounts.filter(a => a.role !== 'main' && !a.referredBy);
+  if (unlinked.length) {
+    html += `<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:8px;letter-spacing:1px">UNLINKED ACCOUNTS</div>
+      <div class="chain-group" style="padding-left:0">`;
+    unlinked.forEach(a => {
+      html += `<div class="chain-box">
+        <div class="chain-handle">${a.handle}</div>
+        <div class="chain-email">${a.email || ''}</div>
+        <span class="badge badge-inactive" style="margin-top:4px">not linked</span>
+      </div>`;
+    });
+    html += '</div></div>';
+  }
+
+  html += '</div>';
+  canvas.innerHTML = html;
+
+  // Rewards table
+  const referred = data.accounts.filter(a => a.referredBy);
+  if (!referred.length) {
+    rewardsTbody.innerHTML = '<tr><td colspan="4" class="empty-state">No referrals tracked yet</td></tr>';
+  } else {
+    rewardsTbody.innerHTML = referred.map(a => `<tr>
+      <td><b style="font-family:var(--font-display)">${a.referredBy}</b></td>
+      <td class="mono">${a.handle}</td>
+      <td style="color:var(--gold)">UEC / referral reward</td>
+      <td><span class="badge ${a.status === 'active' ? 'badge-active' : 'badge-pending'}">${a.status === 'active' ? 'Likely earned' : 'Pending'}</span></td>
+    </tr>`).join('');
+  }
+}
+
+// --- SHIPS ---
+function openShipModal(id) {
+  editingShipId = id || null;
+  const ship = id ? data.ships.find(s => s.id === id) : null;
+
+  const accSel = document.getElementById('ship-account');
+  accSel.innerHTML = data.accounts.map(a =>
+    `<option value="${a.handle}" ${ship && ship.accountHandle === a.handle ? 'selected' : ''}>${a.handle}${a.role === 'main' ? ' ★' : ''}</option>`
+  ).join('');
+
+  document.getElementById('ship-name').value = ship ? ship.name : '';
+  document.getElementById('ship-mfr').value = ship ? ship.manufacturer : '';
+  document.getElementById('ship-type').value = ship ? ship.type : 'ship';
+  document.getElementById('ship-status').value = ship ? ship.status : 'hangar';
+  document.getElementById('ship-cost').value = ship ? ship.cost : '';
+  document.getElementById('ship-date').value = ship ? ship.date : new Date().toISOString().slice(0,10);
+  document.getElementById('ship-lti').value = ship ? ship.lti : 'no';
+  document.getElementById('ship-notes').value = ship ? ship.notes : '';
+
+  document.getElementById('ship-modal').classList.add('open');
+}
+
+function saveShip() {
+  const name = document.getElementById('ship-name').value.trim();
+  if (!name) { toast('Ship name required'); return; }
+  const ship = {
+    id: editingShipId || Date.now().toString(),
+    name,
+    manufacturer: document.getElementById('ship-mfr').value.trim(),
+    accountHandle: document.getElementById('ship-account').value,
+    type: document.getElementById('ship-type').value,
+    status: document.getElementById('ship-status').value,
+    cost: document.getElementById('ship-cost').value,
+    date: document.getElementById('ship-date').value,
+    lti: document.getElementById('ship-lti').value,
+    notes: document.getElementById('ship-notes').value.trim(),
+  };
+  if (editingShipId) {
+    const idx = data.ships.findIndex(s => s.id === editingShipId);
+    data.ships[idx] = ship;
+  } else {
+    data.ships.push(ship);
+  }
+  saveData();
+  closeModal('ship-modal');
+  toast(editingShipId ? 'Ship updated!' : 'Ship added!');
+}
+
+function deleteShip(id) {
+  if (!confirm('Remove this ship?')) return;
+  data.ships = data.ships.filter(s => s.id !== id);
+  saveData();
+  toast('Ship removed');
+}
+
+function renderShips() {
+  const filter = document.getElementById('ship-filter') ? document.getElementById('ship-filter').value : '';
+  const sel = document.getElementById('ship-filter');
+  if (sel) {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">All accounts</option>' +
+      data.accounts.map(a => `<option value="${a.handle}" ${cur === a.handle ? 'selected' : ''}>${a.handle}</option>`).join('');
+    sel.value = cur;
+  }
+
+  const ships = filter ? data.ships.filter(s => s.accountHandle === filter) : data.ships;
+  const container = document.getElementById('ship-grid-container');
+
+  if (!ships.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">◈</div>No ships logged yet</div>';
+    return;
+  }
+
+  const statusColor = { hangar: 'badge-active', gifted: 'badge-pending', melted: 'badge-inactive', warbond: 'badge-main' };
+  container.innerHTML = `<div class="ship-grid">${ships.map(s => `
+    <div class="ship-card">
+      <div class="ship-status"><span class="badge ${statusColor[s.status] || 'badge-inactive'}">${s.status}</span></div>
+      <div class="ship-name">${s.name}</div>
+      <div class="ship-meta">
+        ${s.manufacturer ? `<span>${s.manufacturer}</span>` : ''}
+        ${s.lti === 'yes' ? '<span style="color:var(--gold)">LTI</span>' : ''}
+        ${s.cost ? `<span>$${s.cost}</span>` : ''}
+        <span>${s.type}</span>
+      </div>
+      <div class="ship-account">◉ ${s.accountHandle}</div>
+      ${s.notes ? `<div style="font-size:11px;color:var(--text3);margin-top:6px">${s.notes}</div>` : ''}
+      <div class="flex gap-8 mt-12">
+        <button class="btn btn-sm" onclick="openShipModal('${s.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteShip('${s.id}')">✕</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+// --- EMAIL GENERATOR ---
+function generateAliases() {
+  const base = document.getElementById('base-email').value.trim();
+  const style = document.getElementById('alias-style').value;
+  const count = parseInt(document.getElementById('alias-count').value) || 10;
+  const customWrap = document.getElementById('custom-prefix-wrap');
+  const customPrefix = document.getElementById('custom-prefix').value.trim() || 'acc';
+
+  customWrap.style.display = style === 'custom' ? 'flex' : 'none';
+
+  const prefixes = { sc: 'sc', alt: 'alt', acc: 'acc', ref: 'ref', custom: customPrefix };
+  const prefix = prefixes[style];
+
+  const listEl = document.getElementById('alias-list');
+  if (!base || !base.includes('@')) { listEl.innerHTML = ''; return; }
+
+  const [local, domain] = base.split('@');
+  const usedEmails = data.accounts.map(a => a.email);
+
+  const items = [];
+  for (let i = 1; i <= count; i++) {
+    const alias = `${local}+${prefix}${i}@${domain}`;
+    const used = usedEmails.includes(alias);
+    items.push(`<div class="alias-item">
+      <span class="alias-email ${used ? 'alias-used' : ''}">${alias}</span>
+      <div class="flex gap-8 items-center">
+        ${used ? '<span style="font-size:11px;color:var(--text3)">used</span>' : ''}
+        <button class="btn btn-sm" onclick="copyAlias('${alias}')">Copy</button>
+        ${!used ? `<button class="btn btn-sm btn-primary" onclick="prefillAccount('${alias}')">Use →</button>` : ''}
+      </div>
+    </div>`);
+  }
+  listEl.innerHTML = items.join('');
+}
+
+function copyAlias(email) {
+  navigator.clipboard.writeText(email).then(() => toast('Copied!'));
+}
+
+function prefillAccount(email) {
+  showPage('accounts');
+  openAccountModal();
+  setTimeout(() => {
+    document.getElementById('acc-email').value = email;
+    document.getElementById('acc-role').value = 'alt';
+  }, 100);
+}
+
+function renderUsedAliases() {
+  const el = document.getElementById('used-aliases-list');
+  const used = data.accounts.filter(a => a.email && a.email.includes('+'));
+  if (!used.length) { el.innerHTML = '<div class="empty-state">No aliases used yet</div>'; return; }
+  el.innerHTML = '<div class="alias-list">' + used.map(a => `
+    <div class="alias-item">
+      <div>
+        <div class="alias-email">${a.email}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${a.handle} · ${a.status}</div>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+// --- DASHBOARD ---
+function renderDashboard() {
+  document.getElementById('d-accounts').textContent = data.accounts.length;
+  document.getElementById('d-refs').textContent = data.accounts.filter(a => a.referredBy).length;
+  document.getElementById('d-ships').textContent = data.ships.length;
+  document.getElementById('d-active').textContent = data.accounts.filter(a => a.status === 'active' && a.role !== 'main').length;
+
+  const recentAcc = [...data.accounts].reverse().slice(0, 5);
+  const el = document.getElementById('d-recent-accounts');
+  el.innerHTML = recentAcc.length ? recentAcc.map(a => `
+    <div class="flex items-center gap-8" style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <span class="badge ${a.role === 'main' ? 'badge-main' : a.status === 'active' ? 'badge-active' : 'badge-pending'}">${a.role === 'main' ? 'main' : a.status}</span>
+      <span style="font-family:var(--font-display);font-weight:600">${a.handle}</span>
+      <span class="mono ml-auto">${a.email || ''}</span>
+    </div>`).join('') : '<div class="empty-state">None yet</div>';
+
+  const recentShips = [...data.ships].reverse().slice(0, 5);
+  const el2 = document.getElementById('d-recent-ships');
+  el2.innerHTML = recentShips.length ? recentShips.map(s => `
+    <div class="flex items-center gap-8" style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-family:var(--font-display);font-weight:600">${s.name}</span>
+      <span class="mono ml-auto" style="color:var(--text3)">${s.accountHandle}</span>
+    </div>`).join('') : '<div class="empty-state">None yet</div>';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+document.getElementById('alias-style').addEventListener('change', generateAliases);
+
+loadData();
+</script>
+</body>
+</html>
